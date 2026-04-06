@@ -4,104 +4,108 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Capminds - Appointment Scheduling</title>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome for Icons (using SVG as backup if needed, but standard FA for demo) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="app-container">
         <!-- Sidebar -->
-        <aside id="sidebar">
-            <div class="logo">
-                <i class="fa-solid fa-chevron-right" style="color: #E53E3E; background: #FFF; padding: 4px; border-radius: 4px; border: 2px solid #E53E3E;"></i>
-                <span>CAPMINDS</span>
-            </div>
-            <ul class="nav-links">
-                <li>
-                    <a class="nav-link active" id="btn-view-calendar" onclick="switchView('calendar')">
-                        <i class="fa-regular fa-calendar-days"></i>
-                        <span>Calendar</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="nav-link" id="btn-view-dashboard" onclick="switchView('dashboard')">
-                        <i class="fa-solid fa-gauge"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-            </ul>
+        <aside>
+            <i class="fa-solid fa-angles-right sidebar-icon active" onclick="console.log('toggle')"></i>
+            <i class="fa-regular fa-calendar sidebar-icon" onclick="switchView('calendar')"></i>
+            <i class="fa-solid fa-table-cells-large sidebar-icon" onclick="switchView('dashboard')"></i>
         </aside>
 
         <!-- Main Content -->
         <main>
             <header>
-                <div class="header-left">
-                    <!-- Hamburger menu for mobile? -->
+                <div class="logo">
+                    <div class="logo-diamond">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </div>
+                    <span>CAPMINDS</span>
                 </div>
-                <button class="btn btn-primary" onclick="openModal()">
-                    <i class="fa-solid fa-plus"></i>
-                    Book Appointment
-                </button>
+                <div class="book-btn-center">
+                    <button class="btn-blue" onclick="openModal()">
+                        <i class="fa-solid fa-plus"></i>
+                        Book Appointment
+                    </button>
+                </div>
+                <div class="header-right"></div>
             </header>
 
             <div class="content-area">
                 <!-- Calendar View -->
-                <div id="calendar-view" class="view-section">
-                    <div class="calendar-header">
-                        <div class="calendar-nav">
+                <div id="calendar-view">
+                    <div class="calendar-card">
+                        <div class="calendar-nav-bar">
                             <button class="btn-icon" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                            <h2 id="current-month-display">January 18, 2023</h2>
+                            <div class="date-box">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span id="current-month-display">January 18, 2023</span>
+                            </div>
                             <button class="btn-icon" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
-                        </div>
-                        <div class="calendar-controls">
-                            <button class="btn btn-outline" onclick="goToToday()">Today</button>
-                            <select id="calendar-zoom">
+                            <button class="btn-outline" style="padding: 6px 12px; border: 1px solid #D1D5DB; border-radius: 4px; background: white; margin-left: 10px;" onclick="goToToday()">Today</button>
+                            <select id="calendar-zoom" style="padding: 6px 12px; border: 1px solid #D1D5DB; border-radius: 4px; margin-left: 10px;">
                                 <option value="month">Month</option>
-                                <option value="week">Week</option>
-                                <option value="day">Day</option>
                             </select>
                         </div>
-                    </div>
-                    <div class="calendar-grid" id="calendar-grid">
-                        <!-- Filled by JS -->
+                        <div class="doctor-name-center">James Marry</div>
+                        <div class="calendar-grid" id="calendar-grid">
+                            <!-- Filled by JS -->
+                        </div>
                     </div>
                 </div>
 
                 <!-- Dashboard (List) View -->
-                <div id="dashboard-view" class="view-section hidden">
-                    <div class="dashboard-header">
-                        <h3>Practice Dashboard</h3>
-                        <div class="filters-bar">
-                            <input type="text" id="search-patient" placeholder="Patient Search" oninput="filterAppointments()">
-                            <input type="text" id="search-doctor" placeholder="Doctor Search" oninput="filterAppointments()">
-                            <input type="date" id="filter-date-start" onchange="filterAppointments()">
-                            <span>to</span>
-                            <input type="date" id="filter-date-end" onchange="filterAppointments()">
-                            <button class="btn btn-primary" onclick="filterAppointments()">Update</button>
+                <div id="dashboard-view" class="hidden">
+                    <div style="background: white; border-radius: 8px; border: 1px solid var(--border-color); padding: 24px;">
+                        <h2 style="margin-bottom: 20px; font-weight: 700;">Practice Dashboard</h2>
+                        <div style="display: flex; gap: 12px; margin-bottom: 24px; align-items: center;">
+                            <div class="field-group" style="width: 200px;">
+                                <i class="fa-solid fa-search"></i>
+                                <input type="text" id="search-patient" placeholder="Patient Search" oninput="filterAppointments()">
+                            </div>
+                            <div class="field-group" style="width: 200px;">
+                                <i class="fa-solid fa-search"></i>
+                                <input type="text" id="search-doctor" placeholder="Doctor Search" oninput="filterAppointments()">
+                            </div>
+                            <div class="field-group" style="width: 150px;">
+                                <i class="fa-regular fa-calendar"></i>
+                                <input type="text" placeholder="24/01/2023" style="width: 80px;">
+                            </div>
+                            <span style="color: #A0AEC0;">-</span>
+                            <div class="field-group" style="width: 150px;">
+                                <i class="fa-regular fa-calendar"></i>
+                                <input type="text" placeholder="24/01/2023" style="width: 80px;">
+                            </div>
+                            <button class="btn-blue" onclick="filterAppointments()">Update</button>
                         </div>
-                    </div>
-                    
-                    <div class="table-container">
-                        <table class="dashboard-table">
-                            <thead>
-                                <tr>
-                                    <th>Patient</th>
-                                    <th>Doctor</th>
-                                    <th>Hospital</th>
-                                    <th>Specialty</th>
-                                    <th>Date</th>
-                                    <th>Time</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="appointment-table-body">
-                                <!-- Filled by JS -->
-                            </tbody>
-                        </table>
+                        
+                        <div style="border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden;">
+                             <div style="padding: 12px 16px; background: #F7FAFC; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 0.9rem;">
+                                Appointment Details
+                             </div>
+                             <table class="dashboard-table" style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background: #F3F4F6; text-align: left;">
+                                        <th style="padding: 12px 16px; font-size: 0.8rem; text-transform: capitalize;">Patient</th>
+                                        <th style="padding: 12px 16px; font-size: 0.8rem; text-transform: capitalize;">Doctor</th>
+                                        <th style="padding: 12px 16px; font-size: 0.8rem; text-transform: capitalize;">Hospital</th>
+                                        <th style="padding: 12px 16px; font-size: 0.8rem; text-transform: capitalize;">Specialty</th>
+                                        <th style="padding: 12px 16px; font-size: 0.8rem; text-transform: capitalize;">Select Date</th>
+                                        <th style="padding: 12px 16px; font-size: 0.8rem; text-transform: capitalize;">Select Time</th>
+                                        <th style="padding: 12px 16px; font-size: 0.8rem; text-transform: capitalize;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointment-table-body">
+                                    <!-- Filled by JS -->
+                                </tbody>
+                             </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -109,62 +113,60 @@
     </div>
 
     <!-- Modal for Booking/Editing -->
-    <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+    <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
         <div class="modal" onclick="event.stopPropagation()">
-            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-                <h3 id="modal-title">Schedule Appointment</h3>
-                <i class="fa-solid fa-times" style="cursor: pointer;" onclick="closeModal()"></i>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h3 id="modal-title" style="font-weight: 700; color: #4A5568;">Schedule Appointment</h3>
+                <i class="fa-solid fa-times" style="cursor: pointer; color: #A0AEC0;" onclick="closeModal()"></i>
             </div>
             <form id="appointment-form">
                 <input type="hidden" id="appointment-id">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label><i class="fa-solid fa-user"></i> Patient Name</label>
-                        <input type="text" id="form-patient-name" placeholder="Enter Patient Name" required>
+                <div class="modal-grid">
+                    <div class="field-group">
+                        <i class="fa-solid fa-user-group"></i>
+                        <input type="text" id="form-patient-name" placeholder="Patient Name" required>
+                        <i class="fa-solid fa-caret-down" style="color: #CBD5E0; font-size: 0.8rem;"></i>
                     </div>
-                    <div class="form-group">
-                        <label><i class="fa-solid fa-user-doctor"></i> Doctor Name</label>
+                    <div class="field-group">
+                        <i class="fa-solid fa-user-group"></i>
                         <select id="form-doctor-name" required>
-                            <option value="">Select Doctor</option>
+                            <option value="">Doctor Name</option>
                             <option value="James Marry">James Marry</option>
                             <option value="Sarah Connor">Sarah Connor</option>
-                            <option value="Michael Scott">Michael Scott</option>
                         </select>
+                        <i class="fa-solid fa-caret-down" style="color: #CBD5E0; font-size: 0.8rem;"></i>
                     </div>
-                    <div class="form-group">
-                        <label><i class="fa-solid fa-hospital"></i> Hospital Name</label>
+                    <div class="field-group">
+                        <i class="fa-solid fa-location-dot"></i>
                         <select id="form-hospital-name" required>
-                            <option value="">Select Hospital</option>
+                            <option value="">Hospital Name</option>
                             <option value="Salus Center">Salus Center</option>
-                            <option value="Ultracare">Ultracare</option>
-                            <option value="General Hospital">General Hospital</option>
                         </select>
+                        <i class="fa-solid fa-caret-down" style="color: #CBD5E0; font-size: 0.8rem;"></i>
                     </div>
-                    <div class="form-group">
-                        <label><i class="fa-solid fa-stethoscope"></i> Specialty</label>
+                    <div class="field-group">
+                        <i class="fa-solid fa-user-doctor"></i>
                         <select id="form-specialty" required>
-                            <option value="">Select Specialty</option>
+                            <option value="">Specialty</option>
                             <option value="Dermatology">Dermatology</option>
-                            <option value="Cardiology">Cardiology</option>
-                            <option value="Pediatrics">Pediatrics</option>
                         </select>
+                        <i class="fa-solid fa-caret-down" style="color: #CBD5E0; font-size: 0.8rem;"></i>
                     </div>
-                    <div class="form-group">
-                        <label><i class="fa-solid fa-calendar"></i> Select Date</label>
-                        <input type="date" id="form-date" required>
+                    <div class="field-group">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <input type="date" id="form-date" placeholder="Select Date" required>
                     </div>
-                    <div class="form-group">
-                        <label><i class="fa-solid fa-clock"></i> Select Time</label>
-                        <input type="time" id="form-time" required>
+                    <div class="field-group">
+                        <i class="fa-solid fa-clock"></i>
+                        <input type="time" id="form-time" placeholder="Select Time" required>
                     </div>
-                    <div class="form-group full">
-                        <label>Reason</label>
-                        <textarea id="form-reason" placeholder="Briefly describe the reason..."></textarea>
+                    <div class="field-group" style="grid-column: span 2; align-items: flex-start; height: 100px;">
+                        <textarea id="form-reason" placeholder="Reason" style="width: 100%; border: none; outline: none; resize: none; font-family: inherit; font-size: 0.9rem;"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer" style="margin-top: 32px; display: flex; justify-content: flex-end; gap: 12px;">
-                    <button type="button" class="btn btn-outline" onclick="closeModal()" style="border: 1px solid var(--border-color);">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="btn-save">Save</button>
+                <div style="margin-top: 32px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" onclick="closeModal()" style="padding: 10px 24px; border: 1px solid #3182CE; background: white; color: #3182CE; border-radius: 4px; font-weight: 600; cursor: pointer;">Cancel</button>
+                    <button type="submit" class="btn-blue" style="padding: 10px 24px;">Save</button>
                 </div>
             </form>
         </div>

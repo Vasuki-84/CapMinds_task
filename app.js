@@ -1,5 +1,8 @@
 // App State
-let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+let appointments = JSON.parse(localStorage.getItem('appointments')) || [
+    { id: '1', patient: 'Henry James', doctor: 'James Marry', hospital: 'Salus Center (General Hospital)', specialty: 'Dermatology', date: '2025-12-18', time: '09:00', status: 'Arrived' },
+    { id: '2', patient: 'Henry James', doctor: 'James Marry', hospital: 'Ultracare (General Hospital)', specialty: 'Dermatology', date: '2025-12-18', time: '12:00', status: 'Arrived' }
+];
 let currentMonthOffset = 0;
 let currentView = 'calendar';
 
@@ -15,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initCalendar();
     renderAppointmentsList();
     
-    // Form Submission
     appointmentForm.addEventListener('submit', (e) => {
         e.preventDefault();
         saveAppointment();
@@ -25,24 +27,15 @@ document.addEventListener('DOMContentLoaded', () => {
 // --- View Logic ---
 function switchView(view) {
     currentView = view;
-    const calendarSection = document.getElementById('calendar-view');
-    const dashboardSection = document.getElementById('dashboard-view');
-    const btnCal = document.getElementById('btn-view-calendar');
-    const btnDash = document.getElementById('btn-view-dashboard');
+    document.getElementById('calendar-view').classList.toggle('hidden', view !== 'calendar');
+    document.getElementById('dashboard-view').classList.toggle('hidden', view !== 'dashboard');
+    
+    const icons = document.querySelectorAll('.sidebar-icon');
+    icons[1].classList.toggle('active', view === 'calendar');
+    icons[2].classList.toggle('active', view === 'dashboard');
 
-    if (view === 'calendar') {
-        calendarSection.classList.remove('hidden');
-        dashboardSection.classList.add('hidden');
-        btnCal.classList.add('active');
-        btnDash.classList.remove('active');
-        initCalendar();
-    } else {
-        calendarSection.classList.add('hidden');
-        dashboardSection.classList.remove('hidden');
-        btnCal.classList.remove('active');
-        btnDash.classList.add('active');
-        renderAppointmentsList();
-    }
+    if (view === 'calendar') initCalendar();
+    else renderAppointmentsList();
 }
 
 // --- Calendar Logic ---
@@ -50,15 +43,11 @@ function initCalendar() {
     const today = new Date();
     const targetDate = new Date(today.getFullYear(), today.getMonth() + currentMonthOffset, 1);
     
-    // Display current month & year
     const monthName = targetDate.toLocaleString('default', { month: 'long' });
-    currentMonthDisplay.innerText = `${monthName} ${targetDate.getFullYear()}`;
+    currentMonthDisplay.innerText = `${monthName} ${targetDate.getDate()}, ${targetDate.getFullYear()}`;
 
-    // Clear grid
     calendarGrid.innerHTML = '';
-
-    // Add day headers
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
     days.forEach(day => {
         const header = document.createElement('div');
         header.className = 'day-header';
@@ -70,117 +59,78 @@ function initCalendar() {
     const lastDay = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0).getDate();
     const prevLastDay = new Date(targetDate.getFullYear(), targetDate.getMonth(), 0).getDate();
 
-    // Padding for previous month
     for (let i = firstDayIndex; i > 0; i--) {
-        const cell = createDayCell(prevLastDay - i + 1, true);
-        calendarGrid.appendChild(cell);
+        calendarGrid.appendChild(createDayCell(prevLastDay - i + 1, false, false));
     }
 
-    // Days of current month
     for (let i = 1; i <= lastDay; i++) {
         const isToday = today.getDate() === i && today.getMonth() === targetDate.getMonth() && today.getFullYear() === targetDate.getFullYear();
-        const cell = createDayCell(i, false, isToday, targetDate);
-        calendarGrid.appendChild(cell);
+        calendarGrid.appendChild(createDayCell(i, true, isToday, targetDate));
     }
 
-    // Padding for next month
-    const totalCells = calendarGrid.children.length - 7;
-    const remaining = 42 - totalCells;
+    const totalCellsSoFar = calendarGrid.children.length - 7;
+    const remaining = 42 - totalCellsSoFar;
     for (let i = 1; i <= remaining; i++) {
-        const cell = createDayCell(i, true);
-        calendarGrid.appendChild(cell);
+        calendarGrid.appendChild(createDayCell(i, false, false));
     }
 }
 
-function createDayCell(num, dimmed, isToday = false, currentBaseDate = null) {
+function createDayCell(num, isCurrentMonth, isToday, baseDate) {
     const cell = document.createElement('div');
-    cell.className = `day-cell ${dimmed ? 'text-muted dimmed' : ''} ${isToday ? 'today' : ''}`;
-    cell.innerHTML = `<div class="day-number">${num}</div>`;
+    cell.className = `day-cell ${isCurrentMonth ? 'current' : ''} ${isToday ? 'today' : ''}`;
+    cell.innerHTML = `<div style="font-weight: 500; font-size: 0.75rem;">${num === 1 && isCurrentMonth ? 'Jan ' : ''}${num}</div>`;
     
-    if (!dimmed && currentBaseDate) {
-        const dateStr = formatDate(new Date(currentBaseDate.getFullYear(), currentBaseDate.getMonth(), num));
-        const dayAppointments = appointments.filter(app => app.date === dateStr);
+    if (isCurrentMonth) {
+        const dateStr = formatDate(new Date(baseDate.getFullYear(), baseDate.getMonth(), num));
+        const dayAppts = appointments.filter(a => a.date === dateStr);
         
-        dayAppointments.forEach(app => {
-            const entry = document.createElement('div');
-            entry.className = 'calendar-appointment-entry';
-            entry.style.cssText = "background: #E0F5EB; color: #27A768; font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; margin-top: 4px; border-left: 3px solid #27A768; cursor: pointer;";
-            entry.innerHTML = `<strong>${app.patient}</strong><br>${app.time} - ${app.doctor}`;
-            entry.onclick = (e) => {
-              e.stopPropagation();
-              editAppointment(app.id);
-            };
-            cell.appendChild(entry);
+        dayAppts.forEach(app => {
+            const bar = document.createElement('div');
+            bar.className = 'appt-arrived';
+            bar.innerHTML = `
+                <span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                    <i class="fa-solid fa-person" style="font-size: 0.6rem;"></i> ${app.patient} (Arrived) ${app.time} am
+                </span>
+                <div style="display: flex; gap: 4px;">
+                    <i class="fa-solid fa-pen" style="font-size: 0.6rem; cursor:pointer" onclick="editAppointment('${app.id}')"></i>
+                    <i class="fa-solid fa-trash" style="font-size: 0.6rem; cursor:pointer" onclick="deleteAppointment('${app.id}')"></i>
+                    <i class="fa-solid fa-file-lines" style="font-size: 0.6rem;"></i>
+                </div>
+            `;
+            cell.appendChild(bar);
         });
-
-        cell.onclick = () => {
-          openModal();
-          document.getElementById('form-date').value = dateStr;
-        };
     }
     return cell;
 }
 
-function changeMonth(step) {
-    currentMonthOffset += step;
-    initCalendar();
-}
-
-function goToToday() {
-    currentMonthOffset = 0;
-    initCalendar();
-}
-
 // --- List Logic ---
-function renderAppointmentsList(filteredItems = null) {
-    const items = filteredItems || appointments;
+function renderAppointmentsList(filtered = null) {
+    const items = filtered || appointments;
     appointmentTableBody.innerHTML = '';
-
-    if (items.length === 0) {
-        appointmentTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No appointments found.</td></tr>';
-        return;
-    }
-
-    items.sort((a, b) => new Date(`${a.date} ${a.time}`) - new Date(`${b.date} ${b.time}`));
 
     items.forEach(app => {
         const row = document.createElement('tr');
+        row.style.borderBottom = '1px solid #E2E8F0';
         row.innerHTML = `
-            <td style="color: var(--primary-color); font-weight: 500;">${app.patient}</td>
-            <td>${app.doctor}</td>
-            <td>${app.hospital}</td>
-            <td>${app.specialty}</td>
-            <td>${app.date}</td>
-            <td>${app.time}</td>
-            <td>
-                <i class="fa-regular fa-pen-to-square action-icon" style="color: var(--primary-color); cursor: pointer; margin-right: 12px;" onclick="editAppointment('${app.id}')"></i>
-                <i class="fa-regular fa-trash-can action-icon" style="color: var(--danger-color); cursor: pointer;" onclick="deleteAppointment('${app.id}')"></i>
+            <td style="padding: 12px 16px;"><span class="patient-blue">${app.patient}</span></td>
+            <td style="padding: 12px 16px;"><span class="doctor-blue">${app.doctor}</span></td>
+            <td style="padding: 12px 16px; color: #718096; font-size: 0.8rem;">${app.hospital}</td>
+            <td style="padding: 12px 16px; color: #718096; font-size: 0.8rem;">${app.specialty}</td>
+            <td style="padding: 12px 16px; color: #718096;">${formatTableDate(app.date)}</td>
+            <td style="padding: 12px 16px; color: #3182CE; font-size: 0.75rem;">${app.time} AM - ${addMinutes(app.time, 15)} AM</td>
+            <td style="padding: 12px 16px;">
+                <i class="fa-regular fa-pen-to-square" style="color: #3182CE; cursor: pointer; margin-right: 12px;" onclick="editAppointment('${app.id}')"></i>
+                <i class="fa-regular fa-trash-can" style="color: #E53E3E; cursor: pointer;" onclick="deleteAppointment('${app.id}')"></i>
             </td>
         `;
         appointmentTableBody.appendChild(row);
     });
 }
 
-function filterAppointments() {
-    const patientSearch = document.getElementById('search-patient').value.toLowerCase();
-    const doctorSearch = document.getElementById('search-doctor').value.toLowerCase();
-    const dateStart = document.getElementById('filter-date-start').value;
-    const dateEnd = document.getElementById('filter-date-end').value;
-
-    const filtered = appointments.filter(app => {
-        const matchesPatient = app.patient.toLowerCase().includes(patientSearch);
-        const matchesDoctor = app.doctor.toLowerCase().includes(doctorSearch);
-        const matchesDate = (!dateStart || app.date >= dateStart) && (!dateEnd || app.date <= dateEnd);
-        return matchesPatient && matchesDoctor && matchesDate;
-    });
-
-    renderAppointmentsList(filtered);
-}
-
-// --- CRUD Operations ---
+// --- CRUD ---
 function saveAppointment() {
     const id = document.getElementById('appointment-id').value;
-    const appointmentData = {
+    const newApp = {
         id: id || Date.now().toString(),
         patient: document.getElementById('form-patient-name').value,
         doctor: document.getElementById('form-doctor-name').value,
@@ -188,19 +138,18 @@ function saveAppointment() {
         specialty: document.getElementById('form-specialty').value,
         date: document.getElementById('form-date').value,
         time: document.getElementById('form-time').value,
-        reason: document.getElementById('form-reason').value
+        status: 'Arrived'
     };
 
     if (id) {
-        const index = appointments.findIndex(a => a.id === id);
-        appointments[index] = appointmentData;
+        const idx = appointments.findIndex(a => a.id === id);
+        appointments[idx] = newApp;
     } else {
-        appointments.push(appointmentData);
+        appointments.push(newApp);
     }
 
     localStorage.setItem('appointments', JSON.stringify(appointments));
     closeModal();
-    
     if (currentView === 'calendar') initCalendar();
     else renderAppointmentsList();
 }
@@ -208,7 +157,6 @@ function saveAppointment() {
 function editAppointment(id) {
     const app = appointments.find(a => a.id === id);
     if (!app) return;
-
     document.getElementById('modal-title').innerText = 'Edit Appointment';
     document.getElementById('appointment-id').value = app.id;
     document.getElementById('form-patient-name').value = app.patient;
@@ -217,33 +165,36 @@ function editAppointment(id) {
     document.getElementById('form-specialty').value = app.specialty;
     document.getElementById('form-date').value = app.date;
     document.getElementById('form-time').value = app.time;
-    document.getElementById('form-reason').value = app.reason;
-
     openModal();
 }
 
 function deleteAppointment(id) {
-    if (confirm('Are you sure you want to delete this appointment?')) {
+    if (confirm('Delete this appointment?')) {
         appointments = appointments.filter(a => a.id !== id);
         localStorage.setItem('appointments', JSON.stringify(appointments));
-        
         if (currentView === 'calendar') initCalendar();
         else renderAppointmentsList();
     }
 }
 
-// --- UI Helpers ---
+// --- Helpers ---
 function openModal() {
-    document.getElementById('modal-title').innerText = 'Schedule Appointment';
-    document.getElementById('appointment-id').value = '';
-    appointmentForm.reset();
-    modalOverlay.classList.add('active');
+    modalOverlay.classList.remove('hidden');
 }
-
 function closeModal(e) {
-    modalOverlay.classList.remove('active');
+    modalOverlay.classList.add('hidden');
+    appointmentForm.reset();
+    document.getElementById('modal-title').innerText = 'Schedule Appointment';
 }
-
-function formatDate(date) {
-    return date.toISOString().split('T')[0];
+function formatDate(date) { return date.toISOString().split('T')[0]; }
+function formatTableDate(date) {
+    const [y, m, d] = date.split('-');
+    return `${d}/${m}/${y}`;
 }
+function addMinutes(time, mins) {
+    const [h, m] = time.split(':').map(Number);
+    const date = new Date(0, 0, 0, h, m + mins);
+    return date.toTimeString().slice(0, 5);
+}
+function changeMonth(s) { currentMonthOffset += s; initCalendar(); }
+function goToToday() { currentMonthOffset = 0; initCalendar(); }
