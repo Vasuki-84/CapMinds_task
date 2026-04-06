@@ -19,7 +19,7 @@ body {
   color: var(--text-main);
   height: 100vh;
   padding: 12px;
-  overflow: hidden; /* Prevent body scroll, use app-container instead */
+  overflow: hidden;
 }
 
 .app-container {
@@ -27,8 +27,8 @@ body {
   grid-template-columns: 70px 1fr;
   height: calc(100vh - 24px);
   background: white;
-  border-radius: 4px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border-radius: 6px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   transition: grid-template-columns 0.3s ease;
 }
 
@@ -66,7 +66,7 @@ aside {
 }
 
 .sidebar-item span {
-  display: none; /* Hidden by default */
+  display: none;
   font-weight: 500;
   font-size: 0.9rem;
 }
@@ -80,13 +80,14 @@ aside {
   padding: 8px;
   color: #A0AEC0;
   transition: transform 0.3s;
+  text-align: center;
 }
 
 .app-container.expanded .toggle-arrow {
   transform: rotate(180deg);
 }
 
-/* Header */
+/* Header & Logo */
 header {
   height: 60px;
   border-bottom: 1px solid var(--border-color);
@@ -98,8 +99,46 @@ header {
   position: relative;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+.logo-diamond {
+  background-color: #E53E3E;
+  width: 28px;
+  height: 28px;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.logo-diamond i {
+  transform: rotate(-45deg);
+  color: white;
+  font-size: 0.9rem;
+}
+
 .book-btn-center {
-  position: absolute; left: 50%; transform: translateX(-50%);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.btn-blue {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 /* Main & Content Area */
@@ -112,20 +151,86 @@ main {
 
 .content-area {
   flex: 1;
-  padding: 20px;
-  overflow-y: auto; /* Enable vertical scroll only here */
+  padding: 24px;
+  overflow-y: auto;
   background: #F7FAFC;
 }
 
-/* Calendar Card */
+/* Calendar Card & Grid */
 .calendar-card {
   background: white;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  min-width: 800px; /* Prevent squishing on tablet */
+  min-width: 900px;
 }
 
-/* Modal Improvements */
+.calendar-nav-bar {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.date-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: #F7FAFC;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.day-header {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  background: white;
+  color: #4A5568;
+}
+
+.day-cell {
+  min-height: 120px;
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 8px;
+  font-size: 0.85rem;
+  background: #FDFDFD;
+  cursor: pointer;
+}
+
+.day-cell.current { background: white; }
+
+.appt-arrived {
+  background: var(--status-green);
+  color: #1A4731;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  margin-top: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Dashboard & Table */
+.patient-blue { color: #3182CE; text-decoration: underline; cursor: pointer; font-weight: 500; }
+.doctor-blue { color: #3182CE; font-weight: 500; }
+
+/* Modal */
 .modal-overlay {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0,0,0,0.4);
@@ -134,22 +239,16 @@ main {
 
 .modal {
   background: white; width: 90%; max-width: 650px;
-  padding: 24px; border-radius: 8px;
+  padding: 32px; border-radius: 8px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
 }
 
 .input-group {
-  display: flex; align-items: center; gap: 10px;
-  border: 1px solid #E2E8F0; padding: 8px 12px; border-radius: 6px;
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid #E2E8F0; padding: 10px 14px; border-radius: 6px;
 }
 
-.input-group input, .input-group select {
-  border: none; outline: none; width: 100%; font-size: 0.9rem;
-}
+.input-group i { color: #A0AEC0; width: 18px; }
+.input-group input, .input-group select { border: none; outline: none; width: 100%; font-size: 0.95rem; }
 
 .hidden { display: none !important; }
-
-/* Dashboard Responsive */
-@media (max-width: 1024px) {
-  .dashboard-filters { flex-direction: column; align-items: stretch !important; }
-  .table-container { overflow-x: auto; }
-}
