@@ -1,4 +1,4 @@
-/* Root Variables for Design System */
+/* Root Variables */
 :root {
   --primary-color: #3182CE;
   --primary-hover: #2B6CB0;
@@ -11,9 +11,7 @@
   --radius: 4px;
 }
 
-* {
-  margin: 0; padding: 0; box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
   font-family: 'Inter', sans-serif;
@@ -21,6 +19,7 @@ body {
   color: var(--text-main);
   height: 100vh;
   padding: 12px;
+  overflow: hidden; /* Prevent body scroll, use app-container instead */
 }
 
 .app-container {
@@ -29,8 +28,12 @@ body {
   height: calc(100vh - 24px);
   background: white;
   border-radius: 4px;
-  overflow: hidden;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: grid-template-columns 0.3s ease;
+}
+
+.app-container.expanded {
+  grid-template-columns: 240px 1fr;
 }
 
 /* Sidebar */
@@ -39,22 +42,48 @@ aside {
   border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
+  padding: 24px 12px;
+  gap: 20px;
+  overflow-x: hidden;
+}
+
+.sidebar-item {
+  display: flex;
   align-items: center;
-  padding-top: 24px;
-  gap: 24px;
-}
-
-.sidebar-icon {
-  font-size: 1.25rem;
-  color: #A0AEC0;
+  gap: 16px;
+  padding: 10px;
+  border-radius: 6px;
   cursor: pointer;
-  padding: 8px;
-  border-radius: 4px;
+  color: #A0AEC0;
+  transition: all 0.2s;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-.sidebar-icon.active {
+.sidebar-item:hover, .sidebar-item.active {
   color: var(--primary-color);
   background: #EBF8FF;
+}
+
+.sidebar-item span {
+  display: none; /* Hidden by default */
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.app-container.expanded .sidebar-item span {
+  display: inline-block;
+}
+
+.toggle-arrow {
+  cursor: pointer;
+  padding: 8px;
+  color: #A0AEC0;
+  transition: transform 0.3s;
+}
+
+.app-container.expanded .toggle-arrow {
+  transform: rotate(180deg);
 }
 
 /* Header */
@@ -65,184 +94,62 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
+  background: white;
   position: relative;
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 800;
-  font-size: 1.25rem;
-  letter-spacing: -0.5px;
-}
-
-.logo-diamond {
-  background-color: #E53E3E;
-  width: 32px;
-  height: 32px;
-  transform: rotate(45deg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-}
-
-.logo-diamond i {
-  transform: rotate(-45deg);
-  color: white;
-  font-size: 1rem;
-}
-
 .book-btn-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  position: absolute; left: 50%; transform: translateX(-50%);
 }
 
-.btn-blue {
-  background: var(--primary-color);
-  color: white;
-  border: none;
-  padding: 8px 18px;
-  border-radius: 4px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
+/* Main & Content Area */
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 }
 
-/* Calendar */
 .content-area {
+  flex: 1;
   padding: 20px;
-  overflow-y: auto;
+  overflow-y: auto; /* Enable vertical scroll only here */
+  background: #F7FAFC;
 }
 
+/* Calendar Card */
 .calendar-card {
   background: white;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  overflow: hidden;
+  min-width: 800px; /* Prevent squishing on tablet */
 }
 
-.calendar-nav-bar {
-  padding: 16px 20px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  align-items: center;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.date-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
-  background: #F7FAFC;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-}
-
-.day-header {
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-align: center;
-  padding: 12px;
-  border-bottom: 1px solid var(--border-color);
-  border-right: 1px solid var(--border-color);
-  background: white;
-}
-
-.day-cell {
-  min-height: 110px;
-  border-right: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
-  padding: 8px;
-  font-size: 0.85rem;
-  background: #FDFDFD;
-}
-
-.day-cell.current {
-  background: white;
-}
-
-/* Appointment Style */
-.appt-arrived {
-  background: var(--status-green);
-  color: #1A4731;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.7rem;
-  margin-top: 4px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* Modal */
+/* Modal Improvements */
 .modal-overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0,0,0,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
+  display: flex; align-items: center; justify-content: center; z-index: 1000;
 }
 
 .modal {
-  background: white;
-  width: 650px;
-  padding: 32px;
-  border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+  background: white; width: 90%; max-width: 650px;
+  padding: 24px; border-radius: 8px;
 }
 
-.modal-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+.input-group {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid #E2E8F0; padding: 8px 12px; border-radius: 6px;
 }
 
-.field-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid var(--border-color);
-  padding: 8px 12px;
-  border-radius: 6px;
-}
-
-.field-group i {
-  color: #4A5568;
-  width: 18px;
-}
-
-.field-group input, .field-group select {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 0.9rem;
-}
-
-/* Dashboard */
-.patient-blue {
-  color: #3182CE;
-  text-decoration: underline;
-  font-weight: 500;
-}
-
-.doctor-blue {
-  color: #3182CE;
-  font-weight: 500;
+.input-group input, .input-group select {
+  border: none; outline: none; width: 100%; font-size: 0.9rem;
 }
 
 .hidden { display: none !important; }
+
+/* Dashboard Responsive */
+@media (max-width: 1024px) {
+  .dashboard-filters { flex-direction: column; align-items: stretch !important; }
+  .table-container { overflow-x: auto; }
+}

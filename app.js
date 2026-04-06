@@ -5,6 +5,7 @@ let appointments = JSON.parse(localStorage.getItem('appointments')) || [
 ];
 let currentMonthOffset = 0;
 let currentView = 'calendar';
+let isSidebarExpanded = false;
 
 // DOM Elements
 const calendarGrid = document.getElementById('calendar-grid');
@@ -12,6 +13,7 @@ const currentMonthDisplay = document.getElementById('current-month-display');
 const appointmentTableBody = document.getElementById('appointment-table-body');
 const modalOverlay = document.getElementById('modal-overlay');
 const appointmentForm = document.getElementById('appointment-form');
+const appContainer = document.getElementById('app-container');
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
@@ -24,18 +26,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// --- View Logic ---
+// --- Sidebar & Navigation Logic ---
+function toggleSidebar() {
+    isSidebarExpanded = !isSidebarExpanded;
+    appContainer.classList.toggle('expanded', isSidebarExpanded);
+}
+
 function switchView(view) {
     currentView = view;
     document.getElementById('calendar-view').classList.toggle('hidden', view !== 'calendar');
     document.getElementById('dashboard-view').classList.toggle('hidden', view !== 'dashboard');
     
-    const icons = document.querySelectorAll('.sidebar-icon');
-    icons[1].classList.toggle('active', view === 'calendar');
-    icons[2].classList.toggle('active', view === 'dashboard');
+    // Update Sidebar Active State
+    document.getElementById('sidemenu-calendar').classList.toggle('active', view === 'calendar');
+    document.getElementById('sidemenu-dashboard').classList.toggle('active', view === 'dashboard');
 
     if (view === 'calendar') initCalendar();
     else renderAppointmentsList();
+}
+
+function changeZoomMode(mode) {
+    console.log("Zoom mode changed to:", mode);
+    // Future: Implement specific Week/Day grid logic if needed
+    // For now, refresh current month to ensure UI consistency
+    initCalendar();
 }
 
 // --- Calendar Logic ---
@@ -88,17 +102,21 @@ function createDayCell(num, isCurrentMonth, isToday, baseDate) {
             const bar = document.createElement('div');
             bar.className = 'appt-arrived';
             bar.innerHTML = `
-                <span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                <span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px;">
                     <i class="fa-solid fa-person" style="font-size: 0.6rem;"></i> ${app.patient} (Arrived) ${app.time} am
                 </span>
                 <div style="display: flex; gap: 4px;">
                     <i class="fa-solid fa-pen" style="font-size: 0.6rem; cursor:pointer" onclick="editAppointment('${app.id}')"></i>
                     <i class="fa-solid fa-trash" style="font-size: 0.6rem; cursor:pointer" onclick="deleteAppointment('${app.id}')"></i>
-                    <i class="fa-solid fa-file-lines" style="font-size: 0.6rem;"></i>
                 </div>
             `;
             cell.appendChild(bar);
         });
+        
+        cell.onclick = () => {
+          openModal();
+          document.getElementById('form-date').value = dateStr;
+        };
     }
     return cell;
 }
@@ -108,11 +126,13 @@ function renderAppointmentsList(filtered = null) {
     const items = filtered || appointments;
     appointmentTableBody.innerHTML = '';
 
+    items.sort((a, b) => new Date(`${a.date} ${a.time}`) - new Date(`${b.date} ${b.time}`));
+
     items.forEach(app => {
         const row = document.createElement('tr');
         row.style.borderBottom = '1px solid #E2E8F0';
         row.innerHTML = `
-            <td style="padding: 12px 16px;"><span class="patient-blue">${app.patient}</span></td>
+            <td style="padding: 12px 16px;"><span class="patient-blue" onclick="editAppointment('${app.id}')">${app.patient}</span></td>
             <td style="padding: 12px 16px;"><span class="doctor-blue">${app.doctor}</span></td>
             <td style="padding: 12px 16px; color: #718096; font-size: 0.8rem;">${app.hospital}</td>
             <td style="padding: 12px 16px; color: #718096; font-size: 0.8rem;">${app.specialty}</td>
@@ -125,6 +145,19 @@ function renderAppointmentsList(filtered = null) {
         `;
         appointmentTableBody.appendChild(row);
     });
+}
+
+function filterAppointments() {
+    const patientSearch = document.getElementById('search-patient').value.toLowerCase();
+    const doctorSearch = document.getElementById('search-doctor').value.toLowerCase();
+
+    const filtered = appointments.filter(app => {
+        const matchesPatient = app.patient.toLowerCase().includes(patientSearch);
+        const matchesDoctor = app.doctor.toLowerCase().includes(doctorSearch);
+        return matchesPatient && matchesDoctor;
+    });
+
+    renderAppointmentsList(filtered);
 }
 
 // --- CRUD ---
@@ -157,6 +190,7 @@ function saveAppointment() {
 function editAppointment(id) {
     const app = appointments.find(a => a.id === id);
     if (!app) return;
+    openModal();
     document.getElementById('modal-title').innerText = 'Edit Appointment';
     document.getElementById('appointment-id').value = app.id;
     document.getElementById('form-patient-name').value = app.patient;
@@ -165,7 +199,6 @@ function editAppointment(id) {
     document.getElementById('form-specialty').value = app.specialty;
     document.getElementById('form-date').value = app.date;
     document.getElementById('form-time').value = app.time;
-    openModal();
 }
 
 function deleteAppointment(id) {
@@ -184,6 +217,7 @@ function openModal() {
 function closeModal(e) {
     modalOverlay.classList.add('hidden');
     appointmentForm.reset();
+    document.getElementById('appointment-id').value = '';
     document.getElementById('modal-title').innerText = 'Schedule Appointment';
 }
 function formatDate(date) { return date.toISOString().split('T')[0]; }
