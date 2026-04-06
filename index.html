@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capminds - Appointment Scheduling</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons (using SVG as backup if needed, but standard FA for demo) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-chevron-right" style="color: #E53E3E; background: #FFF; padding: 4px; border-radius: 4px; border: 2px solid #E53E3E;"></i>
+                <span>CAPMINDS</span>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <a class="nav-link active" id="btn-view-calendar" onclick="switchView('calendar')">
+                        <i class="fa-regular fa-calendar-days"></i>
+                        <span>Calendar</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-link" id="btn-view-dashboard" onclick="switchView('dashboard')">
+                        <i class="fa-solid fa-gauge"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <header>
+                <div class="header-left">
+                    <!-- Hamburger menu for mobile? -->
+                </div>
+                <button class="btn btn-primary" onclick="openModal()">
+                    <i class="fa-solid fa-plus"></i>
+                    Book Appointment
+                </button>
+            </header>
+
+            <div class="content-area">
+                <!-- Calendar View -->
+                <div id="calendar-view" class="view-section">
+                    <div class="calendar-header">
+                        <div class="calendar-nav">
+                            <button class="btn-icon" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                            <h2 id="current-month-display">January 18, 2023</h2>
+                            <button class="btn-icon" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="calendar-controls">
+                            <button class="btn btn-outline" onclick="goToToday()">Today</button>
+                            <select id="calendar-zoom">
+                                <option value="month">Month</option>
+                                <option value="week">Week</option>
+                                <option value="day">Day</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Dashboard (List) View -->
+                <div id="dashboard-view" class="view-section hidden">
+                    <div class="dashboard-header">
+                        <h3>Practice Dashboard</h3>
+                        <div class="filters-bar">
+                            <input type="text" id="search-patient" placeholder="Patient Search" oninput="filterAppointments()">
+                            <input type="text" id="search-doctor" placeholder="Doctor Search" oninput="filterAppointments()">
+                            <input type="date" id="filter-date-start" onchange="filterAppointments()">
+                            <span>to</span>
+                            <input type="date" id="filter-date-end" onchange="filterAppointments()">
+                            <button class="btn btn-primary" onclick="filterAppointments()">Update</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Hospital</th>
+                                    <th>Specialty</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointment-table-body">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Booking/Editing -->
+    <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h3 id="modal-title">Schedule Appointment</h3>
+                <i class="fa-solid fa-times" style="cursor: pointer;" onclick="closeModal()"></i>
+            </div>
+            <form id="appointment-form">
+                <input type="hidden" id="appointment-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> Patient Name</label>
+                        <input type="text" id="form-patient-name" placeholder="Enter Patient Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user-doctor"></i> Doctor Name</label>
+                        <select id="form-doctor-name" required>
+                            <option value="">Select Doctor</option>
+                            <option value="James Marry">James Marry</option>
+                            <option value="Sarah Connor">Sarah Connor</option>
+                            <option value="Michael Scott">Michael Scott</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-hospital"></i> Hospital Name</label>
+                        <select id="form-hospital-name" required>
+                            <option value="">Select Hospital</option>
+                            <option value="Salus Center">Salus Center</option>
+                            <option value="Ultracare">Ultracare</option>
+                            <option value="General Hospital">General Hospital</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-stethoscope"></i> Specialty</label>
+                        <select id="form-specialty" required>
+                            <option value="">Select Specialty</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-calendar"></i> Select Date</label>
+                        <input type="date" id="form-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-clock"></i> Select Time</label>
+                        <input type="time" id="form-time" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Reason</label>
+                        <textarea id="form-reason" placeholder="Briefly describe the reason..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer" style="margin-top: 32px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()" style="border: 1px solid var(--border-color);">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
